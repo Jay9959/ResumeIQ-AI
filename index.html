@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeIQ — AI-Powered Resume Analyzer</title>
+  <meta name="description" content="Analyze your resume with AI. Get ATS score, skill gaps, job role recommendations, and actionable improvement tips instantly." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- PDF.js for PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">Resume<span class="logo-accent">IQ</span></span>
+    </div>
+    <div class="header-badge">
+      <span class="pulse-dot"></span>
+      <span>AI-Powered</span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-tag">🚀 Smart Hiring Intelligence</div>
+      <h1 class="hero-title">Analyze Your Resume<br /><span class="gradient-text">Like a Pro Recruiter</span></h1>
+      <p class="hero-sub">Upload your PDF resume <strong>or</strong> paste plain text — get instant ATS scoring, skill gap analysis, job role recommendations, and improvement tips.</p>
+    </section>
+
+    <!-- Input Card -->
+    <section class="input-section">
+      <div class="card input-card">
+
+        <!-- Tab Switcher -->
+        <div class="tab-switcher">
+          <button class="tab-btn active" id="tabUpload" onclick="switchTab('upload')">
+            <span>📎</span> Upload Resume
+          </button>
+          <button class="tab-btn" id="tabPaste" onclick="switchTab('paste')">
+            <span>✏️</span> Paste Text
+          </button>
+        </div>
+
+        <!-- Upload Tab -->
+        <div id="uploadTab" class="tab-panel">
+          <!-- Hidden file input -->
+          <input
+            type="file"
+            id="fileInput"
+            accept=".pdf,.txt"
+            style="display:none"
+            onchange="handleFileSelect(event)"
+          />
+
+          <!-- Drag & Drop Zone -->
+          <div
+            class="upload-zone"
+            id="uploadZone"
+            onclick="document.getElementById('fileInput').click()"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleDrop(event)"
+          >
+            <div class="upload-zone-inner" id="uploadZoneInner">
+              <div class="upload-icon">📂</div>
+              <p class="upload-title">Drop your resume here</p>
+              <p class="upload-sub">or click to browse files</p>
+              <div class="upload-formats">
+                <span class="format-badge">PDF</span>
+                <span class="format-badge">TXT</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- File Info (shown after file selected) -->
+          <div class="file-info hidden" id="fileInfo">
+            <div class="file-info-left">
+              <div class="file-icon-wrap">📄</div>
+              <div class="file-details">
+                <p class="file-name" id="fileName">—</p>
+                <p class="file-meta" id="fileMeta">—</p>
+              </div>
+            </div>
+            <div class="file-info-right">
+              <div class="extract-status" id="extractStatus">
+                <div class="extract-spinner" id="extractSpinner"></div>
+                <span id="extractStatusText">Extracting text...</span>
+              </div>
+              <button class="clear-file-btn" onclick="clearFile()" title="Remove file">✕</button>
+            </div>
+          </div>
+
+          <!-- Extracted preview -->
+          <div class="extracted-preview hidden" id="extractedPreview">
+            <div class="preview-header">
+              <span class="preview-label">✅ Text Extracted Successfully</span>
+              <span class="preview-chars" id="previewChars">0 chars</span>
+            </div>
+            <div class="preview-text" id="previewText"></div>
+          </div>
+        </div>
+
+        <!-- Paste Tab -->
+        <div id="pasteTab" class="tab-panel hidden">
+          <textarea
+            id="resumeInput"
+            class="resume-textarea"
+            placeholder="Paste your full resume here...
+
+Example:
+John Doe
+Software Engineer | john@example.com | LinkedIn
+
+EXPERIENCE
+Senior Developer at XYZ Corp (2021-2024)
+- Built REST APIs using Node.js and Express
+- Managed PostgreSQL databases
+
+SKILLS
+JavaScript, React, Node.js, Python, Git
+
+EDUCATION
+B.Tech Computer Science - 2020"
+            rows="14"
+          ></textarea>
+          <div class="char-count-wrap">
+            <span id="charCount">0</span> characters
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="input-footer">
+          <p class="input-hint" id="inputHint">📎 Upload a PDF or TXT resume to begin</p>
+          <button id="analyzeBtn" class="analyze-btn" onclick="analyzeResume()">
+            <span class="btn-icon">⚡</span>
+            <span class="btn-text">Analyze Resume</span>
+            <div class="btn-shimmer"></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="loading-state hidden">
+      <div class="loading-card">
+        <div class="loading-spinner">
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring spinner-ring-2"></div>
+          <div class="spinner-ring spinner-ring-3"></div>
+        </div>
+        <div class="loading-texts">
+          <p class="loading-title">Analyzing Resume...</p>
+          <p class="loading-sub" id="loadingSubText">Parsing skills and experience</p>
+        </div>
+        <div class="loading-steps">
+          <div class="step active" id="step1">🔍 Parsing content</div>
+          <div class="step" id="step2">🧠 AI evaluation</div>
+          <div class="step" id="step3">📊 Generating report</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="results-section hidden">
+
+      <!-- Top Stats Row -->
+      <div class="stats-row">
+        <!-- ATS Score -->
+        <div class="stat-card ats-card">
+          <div class="ats-circle-wrap">
+            <svg class="ats-svg" viewBox="0 0 120 120">
+              <circle class="ats-bg" cx="60" cy="60" r="52" />
+              <circle class="ats-progress" id="atsCircle" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="ats-inner">
+              <span class="ats-number" id="atsScore">0</span>
+              <span class="ats-label">ATS Score</span>
+            </div>
+          </div>
+          <div class="ats-info">
+            <p class="ats-grade" id="atsGrade">—</p>
+            <p class="ats-note" id="atsNote">—</p>
+          </div>
+        </div>
+
+        <!-- Experience Level -->
+        <div class="stat-card exp-card">
+          <div class="exp-icon" id="expIcon">🎯</div>
+          <div class="exp-info">
+            <p class="exp-label">Experience Level</p>
+            <p class="exp-value" id="expLevel">—</p>
+          </div>
+          <div class="exp-bars" id="expBars"></div>
+        </div>
+
+        <!-- Summary -->
+        <div class="stat-card summary-card">
+          <div class="summary-icon">👤</div>
+          <p class="summary-label">Candidate Summary</p>
+          <p class="summary-text" id="summaryText">—</p>
+        </div>
+      </div>
+
+      <!-- Skills Section -->
+      <div class="section-grid two-col">
+        <!-- Technical Skills -->
+        <div class="card">
+          <div class="section-head">
+            <span class="section-icon">💻</span>
+            <h3 class="section-title">Technical Skills</h3>
+          </div>
+          <div class="tags-wrap" id="techSkillsTags"></div>
+        </div>
+
+        <!-- Soft Skills -->
+        <div class="card">
+          <div class="section-head">
+            <span class="section-icon">🤝</span>
+            <h3 class="section-title">Soft Skills</h3>
+          </div>
+          <div class="tags-wrap" id="softSkillsTags"></div>
+        </div>
+      </div>
+
+      <!-- Strengths & Weaknesses -->
+      <div class="section-grid two-col">
+        <!-- Strengths -->
+        <div class="card success-card">
+          <div class="section-head">
+            <span class="section-icon">✅</span>
+            <h3 class="section-title">Strengths</h3>
+          </div>
+          <ul class="insight-list" id="strengthsList"></ul>
+        </div>
+
+        <!-- Weaknesses -->
+        <div class="card warning-card">
+          <div class="section-head">
+            <span class="section-icon">⚠️</span>
+            <h3 class="section-title">Weaknesses</h3>
+          </div>
+          <ul class="insight-list" id="weaknessesList"></ul>
+        </div>
+      </div>
+
+      <!-- Missing Skills -->
+      <div class="card">
+        <div class="section-head">
+          <span class="section-icon">🔥</span>
+          <h3 class="section-title">Missing Skills <span class="badge badge-hot">Industry Trending</span></h3>
+        </div>
+        <div class="tags-wrap" id="missingSkillsTags"></div>
+      </div>
+
+      <!-- Job Roles -->
+      <div class="card">
+        <div class="section-head">
+          <span class="section-icon">🎯</span>
+          <h3 class="section-title">Recommended Job Roles</h3>
+        </div>
+        <div class="roles-grid" id="rolesGrid"></div>
+      </div>
+
+      <!-- Suggestions -->
+      <div class="card suggestions-card">
+        <div class="section-head">
+          <span class="section-icon">💡</span>
+          <h3 class="section-title">Actionable Suggestions</h3>
+        </div>
+        <div class="suggestions-list" id="suggestionsList"></div>
+      </div>
+
+      <!-- Raw JSON Toggle -->
+      <div class="card json-card">
+        <div class="section-head">
+          <span class="section-icon">🔧</span>
+          <h3 class="section-title">Raw JSON Output</h3>
+          <button class="toggle-json-btn" id="toggleJsonBtn" onclick="toggleJson()">Show JSON</button>
+        </div>
+        <div id="jsonOutput" class="json-output hidden">
+          <pre id="jsonPre"></pre>
+        </div>
+      </div>
+
+      <!-- Reset Button -->
+      <div class="reset-wrap">
+        <button class="reset-btn" onclick="resetAnalyzer()">
+          ↩ Analyze Another Resume
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built with ❤️ by <strong>ResumeIQ</strong> · AI-Powered Resume Intelligence</p>
+  </footer>
+
+  <script src="analyzer.js"></script>
+  <script>
+    // Set PDF.js worker
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+</body>
+</html>
